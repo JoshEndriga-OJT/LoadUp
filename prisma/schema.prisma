@@ -1,0 +1,100 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../lib/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PAID
+  DELIVERING
+  DELIVERED
+  FAILED
+  REFUNDED
+}
+
+model Game {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  name         String
+  tagline      String
+  color        String
+  playerIdLabel String   @default("Player ID")
+  playerIdHint String    @default("")
+  servers      String[]
+  active       Boolean   @default(true)
+  packages     Package[]
+  orders       Order[]
+  createdAt    DateTime  @default(now())
+}
+
+model Package {
+  id            String  @id @default(cuid())
+  gameId        String
+  game          Game    @relation(fields: [gameId], references: [id])
+  name          String
+  priceCentavos Int
+  active        Boolean @default(true)
+  orders        Order[]
+
+  @@index([gameId])
+}
+
+model Order {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  idempotencyKey  String            @unique
+  gameId          String
+  game            Game              @relation(fields: [gameId], references: [id])
+  packageId       String
+  package         Package           @relation(fields: [packageId], references: [id])
+  // Snapshots, so later catalogue edits never rewrite history.
+  gameName        String
+  packageName     String
+  priceCentavos   Int
+  playerId        String
+  server          String?
+  paymentMethod   String
+  email           String
+  status          OrderStatus       @default(AWAITING_PAYMENT)
+  createdAt       DateTime          @default(now())
+  paidAt          DateTime?
+  deliveringSince DateTime?
+  deliveredAt     DateTime?
+  refundedAt      DateTime?
+  payments        Payment[]
+  attempts        DeliveryAttempt[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id])
+  // Set only on approval: the unique index allows one approved payment per order.
+  approvedKey    String?  @unique
+  approved       Boolean
+  method         String
+  amountCentavos Int
+  createdAt      DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model DeliveryAttempt {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  success   Boolean
+  source    String
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
