@@ -5,7 +5,7 @@ export const SESSION_HOURS = 8;
 
 function config() {
   const { ADMIN_USERNAME: username, ADMIN_PASSWORD: password, SESSION_SECRET: secret } = process.env;
-  if (!username || !password || password.length < 12 || !secret || secret.length < 32) return null;
+  if (!username || !password || password.length < 6 || !secret || secret.length < 32) return null;
   return { username, password, secret };
 }
 

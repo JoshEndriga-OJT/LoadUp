@@ -7,7 +7,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Prisma 7, PostgreSQL. Nod
 ## Deploy to Vercel
 1. Import this repo in Vercel. A first build started before steps 2 and 3 will fail; redeploy after them.
 2. In the project's **Storage** tab, add **Neon** and connect it. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
-3. In **Settings > Environment Variables**, add `ADMIN_USERNAME`, `ADMIN_PASSWORD` (12+ characters) and `SESSION_SECRET` (32+ characters).
+3. In **Settings > Environment Variables**, add `ADMIN_USERNAME`, `ADMIN_PASSWORD` (6+ characters) and `SESSION_SECRET` (32+ characters).
 4. Deploy. The build runs migrations and adds demo games if the database has none.
 
 Admin is at `/admin`. Preview deployments that share the production database also migrate it, so give previews their own database.
